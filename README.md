@@ -480,6 +480,8 @@ O SGO foi modelado com diferentes visões UML, contemplando casos de uso, classe
 |----------|--------|----------|
 | Caso de uso | [`imagens/diagrama-de-caso-de-uso.png`](imagens/diagrama-de-caso-de-uso.png) | [`codigos/diagrama-de-caso-de-uso.puml`](codigos/diagrama-de-caso-de-uso.puml) |
 | Classes | [`imagens/diagrama-de-classes.png`](imagens/diagrama-de-classes.png) | [`codigos/diagrama-de-classes.puml`](codigos/diagrama-de-classes.puml) |
+| Pacotes | [`imagens/diagrama-de-pacotes.png`](imagens/diagrama-de-pacotes.png) | [`codigos/diagrama-de-pacotes.puml`](codigos/diagrama-de-pacotes.puml) |
+| Componentes | [`imagens/diagrama-de-componentes.png`](imagens/diagrama-de-componentes.png) | [`codigos/diagrama-de-componentes.puml`](codigos/diagrama-de-componentes.puml) |
 | Implantação | [`imagens/diagrama-de-implantacao.png`](imagens/diagrama-de-implantacao.png) | [`codigos/diagrama-de-implantacao.puml`](codigos/diagrama-de-implantacao.puml) |
 
 ---
@@ -505,6 +507,26 @@ O diagrama de classes descreve entidades como país, atleta, modalidade, competi
 <img src="imagens/diagrama-de-classes.png" alt="Diagrama de classes do SGO" width="900"/>
 
 **Arquivo PlantUML:** [`codigos/diagrama-de-classes.puml`](codigos/diagrama-de-classes.puml)
+
+---
+
+### Diagrama de pacotes
+
+O diagrama de pacotes organiza o sistema em camadas, separando apresentação, negócio, persistência e infraestrutura.
+
+<img src="imagens/diagrama-de-pacotes.png" alt="Diagrama de pacotes do SGO" width="900"/>
+
+**Arquivo PlantUML:** [`codigos/diagrama-de-pacotes.puml`](codigos/diagrama-de-pacotes.puml)
+
+---
+
+### Diagrama de componentes
+
+O diagrama de componentes apresenta a organização modular do sistema, incluindo interface de usuário, API Gateway, módulos de negócio, serviços de suporte e camada de persistência.
+
+<img src="imagens/diagrama-de-componentes.png" alt="Diagrama de componentes do SGO" width="900"/>
+
+**Arquivo PlantUML:** [`codigos/diagrama-de-componentes.puml`](codigos/diagrama-de-componentes.puml)
 
 ---
 

@@ -1,0 +1,151 @@
+@startuml
+title Sistema de Gestao das Olimpiadas (SGO)\nDiagrama de Pacotes
+
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+skinparam package {
+    BorderColor DarkOrange
+    FontColor Black
+}
+
+skinparam note {
+    BackgroundColor #FFFFCC
+    BorderColor #BFBFBF
+}
+
+skinparam arrow {
+    Color Navy
+    FontColor Black
+}
+
+' =========================
+' CAMADA DE APRESENTACAO
+' =========================
+
+package "sgo.apresentacao\n[Camada de Apresentacao]" as apresentacao #FCE5CD {
+
+    package "controllers" as controllers #F9CB9C {
+        note as noteControllers
+            CompeticaoController
+            AtletaController
+            LocalController
+            ResultadoController
+            RelatorioController
+        end note
+    }
+
+    package "views" as views #F9CB9C {
+        note as noteViews
+            CompeticaoView
+            AtletaView
+            LocalView
+            ResultadoView
+            RelatorioView
+        end note
+    }
+}
+
+' =========================
+' CAMADA DE NEGOCIO
+' =========================
+
+package "sgo.negocio\n[Camada de Negocio]" as negocio #DAEEF3 {
+
+    package "services" as services #FCE5CD {
+        note as noteServices
+            CompeticaoService  |  AtletaService
+            InscricaoService   |  LocalService
+            ResultadoService   |  RelatorioService
+        end note
+    }
+
+    package "enums" as enums #FCE5CD {
+        note as noteEnums
+            TipoMedalha  |  StatusCompeticao
+        end note
+    }
+
+    package "model" as model #B7DEE8 {
+        note as noteModel
+            Competicao  |  Atleta
+            Local  |  Resultado
+            Classificacao  |  Inscricao
+            Modalidade  |  Pais
+            Medalha  |  RelatorioMedalhas
+        end note
+    }
+}
+
+' =========================
+' CAMADA DE PERSISTENCIA
+' =========================
+
+package "sgo.persistencia\n[Camada de Persistencia]" as persistencia #E2F0D9 {
+
+    package "dao" as dao #D8E4BC {
+        note as noteDAO
+            CompeticaoDAO  |  AtletaDAO
+            LocalDAO  |  ResultadoDAO
+            MedalhaDAO  |  PaisDAO
+        end note
+    }
+
+    package "repositories" as repositories #D8E4BC {
+        note as noteRepositories
+            CompeticaoRepository  |  AtletaRepository
+            LocalRepository  |  ResultadoRepository
+            MedalhaRepository  |  PaisRepository
+        end note
+    }
+}
+
+' =========================
+' CAMADA DE INFRAESTRUTURA
+' =========================
+
+package "sgo.infraestrutura\n[Camada de Infraestrutura]" as infraestrutura #EADCF8 {
+
+    package "config" as config #EADCF8 {
+        note as noteConfig
+            DatabaseConfig  |  SecurityConfig  |  AppConfig
+        end note
+    }
+
+    package "exceptions" as exceptions #F4CCCC {
+        note as noteExceptions
+            CompeticaoNotFoundException
+            ConflitoHorarioException
+            InscricaoDuplicadaException
+        end note
+    }
+
+    package "util" as util #EADCF8 {
+        note as noteUtil
+            DateUtils  |  ValidacaoUtils  |  RelatorioBuilder
+        end note
+    }
+}
+
+' =========================
+' DEPENDENCIAS ENTRE PACOTES
+' =========================
+
+controllers ..> services : usa
+views ..> model : exibe
+
+services ..> model : opera sobre
+services ..> repositories : usa
+services ..> exceptions : lanca
+services ..> util : usa
+
+repositories ..> dao : implementa
+dao ..> config : configura via
+dao ..> model : persiste via
+
+enums ..> model : usado por
+
+@enduml

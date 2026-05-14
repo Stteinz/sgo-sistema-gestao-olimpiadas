@@ -1,0 +1,134 @@
+@startuml
+title Sistema de Gestao das Olimpiadas (SGO)\nDiagrama de Componentes
+
+top to bottom direction
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+skinparam rectangle {
+    BorderColor Black
+    FontColor Black
+}
+
+skinparam component {
+    BackgroundColor LightYellow
+    BorderColor Orange
+    FontColor Black
+}
+
+skinparam database {
+    BackgroundColor #9DC3E6
+    BorderColor SteelBlue
+    FontColor Black
+}
+
+skinparam arrow {
+    Color Navy
+    FontColor Black
+}
+
+' =========================
+' INTERFACE DO USUARIO
+' =========================
+
+rectangle "Interface do Usuario (Frontend)" as Frontend #FCE5CD {
+    component "Portal Web SGO" as PortalWeb
+    component "App Mobile SGO" as AppMobile
+}
+
+interface "HTTP/HTTPS" as HTTP
+
+PortalWeb --> HTTP
+AppMobile --> HTTP
+
+component "API Gateway\n(Autenticacao / Roteamento)" as APIGateway
+
+HTTP --> APIGateway
+
+' =========================
+' BACKEND
+' =========================
+
+rectangle "Backend - Modulos de Negocio" as Backend #DAEEF3 {
+
+    component "Modulo de Relatorios\ne Medalhas" as ModRelatorios
+    component "Modulo de Resultados" as ModResultados
+    component "Modulo de Inscricoes" as ModInscricoes
+    component "Modulo de Alocacao\nde Locais" as ModAlocacao
+    component "Modulo de Competicoes" as ModCompeticoes
+    component "Modulo de\nGerenciamento de Paises" as ModPaises
+}
+
+' =========================
+' SERVICOS DE SUPORTE
+' =========================
+
+rectangle "Servicos de Suporte" as Suporte #E2F0D9 {
+    component "Servico de Exportacao\n(PDF / CSV)" as ServExportacao
+    component "Servico de Notificacoes\n(Email / SMS)" as ServNotificacoes
+    component "Servico de Cache\n(Redis)" as ServCache
+    component "Servico de Autenticacao\ne Autorizacao" as ServAuth
+}
+
+' =========================
+' PERSISTENCIA
+' =========================
+
+rectangle "Camada de Persistencia" as Persistencia #EADCF8 {
+    database "Banco de Dados\nRelacional (PostgreSQL)" as BancoDados
+    database "Armazenamento\nde Arquivos (S3)" as Armazenamento
+}
+
+' =========================
+' API GATEWAY PARA MODULOS
+' =========================
+
+APIGateway --> ModRelatorios : /api/relatorios
+APIGateway --> ModResultados : /api/resultados
+APIGateway --> ModAlocacao : /api/locais
+APIGateway --> ModInscricoes : /api/inscricoes
+APIGateway --> ModCompeticoes : /api/competicoes
+APIGateway --> ModPaises : /api/paises
+APIGateway --> ServAuth : /api/auth
+
+' =========================
+' RELACOES ENTRE MODULOS
+' =========================
+
+ModRelatorios --> ModResultados : consolida resultados
+ModRelatorios --> ModPaises : agrega por pais
+ModRelatorios --> ServExportacao : gera PDF/CSV
+
+ModResultados --> ModInscricoes : obtem atletas inscritos
+ModResultados --> ModCompeticoes : associa resultado a competicao
+
+ModInscricoes --> ModCompeticoes : verifica competicao
+ModInscricoes --> ModPaises : valida pais
+ModInscricoes --> ServNotificacoes : envia confirmacao
+
+ModAlocacao --> ModCompeticoes : aloca local para competicao
+ModAlocacao --> ServCache : cacheia disponibilidade
+
+ModCompeticoes --> ServCache : cacheia competicoes
+ModCompeticoes --> ServNotificacoes : notifica alteracoes
+
+ModPaises --> BancoDados
+ModCompeticoes --> BancoDados
+ModInscricoes --> BancoDados
+ModResultados --> BancoDados
+ModRelatorios --> BancoDados
+
+ServExportacao --> Armazenamento
+ServAuth --> BancoDados
+ServCache --> BancoDados
+
+' =========================
+' PERSISTENCIA DIRETA / SUPORTE
+' =========================
+
+ServNotificacoes --> BancoDados
+ServExportacao --> BancoDados
+
+@enduml
