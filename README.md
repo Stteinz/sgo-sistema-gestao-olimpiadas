@@ -474,52 +474,44 @@ A persistência dos dados é realizada em banco de dados relacional, com uso de 
 
 ## 🧱 Modelagem UML
 
-Foram desenvolvidos os seguintes diagramas UML:
+O SGO foi modelado com diferentes visões UML, contemplando casos de uso, classes, organização em pacotes, componentes e implantação. Neste repositório estão versionados os diagramas abaixo, com fonte PlantUML em [`codigos/`](codigos/) e imagens exportadas em [`imagens/`](imagens/).
 
-- Diagrama de Caso de Uso;
-- Diagrama de Classes;
-- Diagrama de Pacotes;
-- Diagrama de Componentes;
-- Diagrama de Implantação.
-
-Cada diagrama apresenta uma visão diferente do sistema, permitindo compreender tanto as funcionalidades quanto a estrutura interna, os componentes e a infraestrutura proposta.
+| Diagrama | Imagem | PlantUML |
+|----------|--------|----------|
+| Caso de uso | [`imagens/diagrama-de-caso-de-uso.png`](imagens/diagrama-de-caso-de-uso.png) | [`codigos/diagrama-de-caso-de-uso.puml`](codigos/diagrama-de-caso-de-uso.puml) |
+| Classes | [`imagens/diagrama-de-classes.png`](imagens/diagrama-de-classes.png) | [`codigos/diagrama-de-classes.puml`](codigos/diagrama-de-classes.puml) |
+| Implantação | [`imagens/diagrama-de-implantacao.png`](imagens/diagrama-de-implantacao.png) | [`codigos/diagrama-de-implantacao.puml`](codigos/diagrama-de-implantacao.puml) |
 
 ---
 
-# 📌 Diagrama de Caso de Uso
+### Diagrama de caso de uso
 
-O Diagrama de Caso de Uso representa as principais funcionalidades do sistema e a interação dos atores com essas funcionalidades.
+O diagrama de caso de uso representa as principais funcionalidades do sistema e a interação dos atores com essas funcionalidades.
 
-Os atores identificados são:
+**Atores:** Administrador; Juiz / Árbitro; Atleta; Público / Espectador.
 
-- Administrador;
-- Juiz / Árbitro;
-- Atleta;
-- Público / Espectador.
+**Casos de uso (resumo):** cadastrar, editar e cancelar competição; alocar local; verificar conflito de horário; gerenciar países; inscrever atleta e cancelar inscrição; consultar competições disponíveis; registrar resultados; definir classificação; consultar resultados; gerar relatório de medalhas.
 
-Os principais casos de uso representados são:
+<img src="imagens/diagrama-de-caso-de-uso.png" alt="Diagrama de caso de uso do SGO" width="900"/>
 
-- Cadastrar competição;
-- Editar competição;
-- Cancelar competição;
-- Alocar local;
-- Verificar conflito de horário;
-- Gerenciar países;
-- Inscrever atleta em competição;
-- Cancelar inscrição;
-- Consultar competições disponíveis;
-- Registrar resultados;
-- Definir classificação;
-- Consultar resultados;
-- Gerar relatório de medalhas.
+**Arquivo PlantUML:** [`codigos/diagrama-de-caso-de-uso.puml`](codigos/diagrama-de-caso-de-uso.puml)
 
-## Imagem do Diagrama
+---
 
+### Diagrama de classes
 
+O diagrama de classes descreve entidades como país, atleta, modalidade, competição, local, inscrição, resultado, classificação e medalha, além dos enums `TipoMedalha` e `StatusCompeticao` e os relacionamentos entre elas.
 
-<img width="900px" src="imagens/diagrama-de-caso-de-uso.png"/>
+<img src="imagens/diagrama-de-classes.png" alt="Diagrama de classes do SGO" width="900"/>
 
-## Arquivo PlantUML
+**Arquivo PlantUML:** [`codigos/diagrama-de-classes.puml`](codigos/diagrama-de-classes.puml)
 
-```text
-codigos/diagrama-de-caso-de-uso.puml
+---
+
+### Diagrama de implantação
+
+O diagrama de implantação mostra dispositivos de acesso, CDN/load balancer, servidor de aplicação, API Gateway, módulos internos, PostgreSQL com réplica de leitura, Redis, S3, filas e notificações, além de monitoramento.
+
+<img src="imagens/diagrama-de-implantacao.png" alt="Diagrama de implantação do SGO" width="900"/>
+
+**Arquivo PlantUML:** [`codigos/diagrama-de-implantacao.puml`](codigos/diagrama-de-implantacao.puml)
