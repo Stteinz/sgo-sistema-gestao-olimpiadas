@@ -1,0 +1,182 @@
+@startuml
+title Sistema de Gestao das Olimpiadas (SGO)\nDiagrama de Classes
+
+left to right direction
+
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor LightYellow
+    BorderColor DarkOrange
+    ArrowColor Navy
+    HeaderBackgroundColor Orange
+}
+skinparam stereotypeCBackgroundColor LightGreen
+
+' ========================
+' ENUMERACOES
+' ========================
+
+enum TipoMedalha {
+    OURO
+    PRATA
+    BRONZE
+    SEM_MEDALHA
+}
+
+enum StatusCompeticao {
+    AGENDADA
+    EM_ANDAMENTO
+    CONCLUIDA
+    CANCELADA
+}
+
+' ========================
+' CLASSES PRINCIPAIS
+' ========================
+
+class Pais {
+    - id: Long
+    - nome: String
+    - codigo: String
+    - bandeira: String
+    --
+    + getNome(): String
+    + getCodigo(): String
+    + getAtletas(): List<Atleta>
+    + getMedalhas(): List<Medalha>
+}
+
+class Atleta {
+    - id: Long
+    - nome: String
+    - dataNascimento: Date
+    - nacionalidade: String
+    - numeroRegistro: String
+    --
+    + getNome(): String
+    + getPais(): Pais
+    + getInscricoes(): List<Inscricao>
+    + getResultados(): List<Resultado>
+}
+
+class Modalidade {
+    - id: Long
+    - nome: String
+    - descricao: String
+    - regras: String
+    --
+    + getNome(): String
+    + getCompeticoes(): List<Competicao>
+}
+
+class Competicao {
+    - id: Long
+    - nome: String
+    - data: Date
+    - horarioInicio: Time
+    - horarioFim: Time
+    - status: StatusCompeticao
+    --
+    + cadastrar(): void
+    + cancelar(): void
+    + getAtletasInscritos(): List<Atleta>
+    + getLocal(): Local
+    + getModalidade(): Modalidade
+    + getResultado(): Resultado
+}
+
+class Local {
+    - id: Long
+    - nome: String
+    - endereco: String
+    - capacidade: int
+    - cidade: String
+    --
+    + getNome(): String
+    + verificarDisponibilidade(data: Date, inicio: Time, fim: Time): boolean
+    + getCompeticoes(): List<Competicao>
+}
+
+class Inscricao {
+    - id: Long
+    - dataInscricao: Date
+    - ativo: boolean
+    --
+    + cancelar(): void
+    + getAtleta(): Atleta
+    + getCompeticao(): Competicao
+    + getPaisRepresentado(): Pais
+}
+
+class Resultado {
+    - id: Long
+    - dataRegistro: Date
+    - observacoes: String
+    --
+    + registrar(): void
+    + getCompeticao(): Competicao
+    + getClassificacoes(): List<Classificacao>
+}
+
+class Classificacao {
+    - id: Long
+    - posicao: int
+    - pontuacao: double
+    --
+    + getMedalha(): TipoMedalha
+    + getAtleta(): Atleta
+    + getResultado(): Resultado
+}
+
+class Medalha {
+    - id: Long
+    - tipo: TipoMedalha
+    - dataConquista: Date
+    --
+    + getTipo(): TipoMedalha
+    + getAtleta(): Atleta
+    + getPais(): Pais
+    + getCompeticao(): Competicao
+}
+
+class RelatorioMedalhas {
+    - id: Long
+    - dataGeracao: Date
+    - periodo: String
+    --
+    + gerar(): void
+    + getPorPais(): Map<Pais, List<Medalha>>
+    + getTotaisPorTipo(pais: Pais): Map<TipoMedalha, int>
+    + exportarPDF(): byte[]
+}
+
+' ========================
+' RELACIONAMENTOS
+' ========================
+
+Pais "1" o-- "0..*" Atleta : possui
+Pais "1" o-- "0..*" Medalha : conquista
+
+Atleta "0..*" -- "0..*" Competicao : participa atraves de
+(Atleta, Competicao) .. Inscricao
+
+Competicao "0..*" --> "1" Local : realizada em
+Competicao "0..*" --> "1" Modalidade : pertence a
+Competicao "1" *-- "0..1" Resultado : possui
+
+Resultado "1" *-- "1..*" Classificacao : contem
+
+Classificacao "1" --> "1" Atleta : classifica
+Classificacao "1" --> "1" Medalha : gera
+
+Inscricao "0..*" --> "1" Atleta : inscrito
+Inscricao "0..*" --> "1" Competicao : em
+Inscricao "0..*" --> "1" Pais : representando
+
+RelatorioMedalhas ..> Medalha : usa
+RelatorioMedalhas ..> Pais : agrega por
+
+Classificacao ..> TipoMedalha
+Competicao ..> StatusCompeticao
+
+@enduml

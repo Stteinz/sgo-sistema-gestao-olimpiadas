@@ -1,0 +1,198 @@
+@startuml
+title Sistema de Gestao das Olimpiadas (SGO)\nDiagrama de Implantacao
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+skinparam node {
+    BackgroundColor #FFF2CC
+    BorderColor DarkOrange
+    FontColor Black
+}
+
+skinparam cloud {
+    BackgroundColor #DDEBF7
+    BorderColor DarkOrange
+    FontColor Black
+}
+
+skinparam database {
+    BackgroundColor #9DC3E6
+    BorderColor SteelBlue
+    FontColor Black
+}
+
+skinparam artifact {
+    BackgroundColor White
+    BorderColor #BFBFBF
+    FontColor Black
+}
+
+skinparam arrow {
+    Color Navy
+    FontColor Black
+}
+
+' =========================
+' DISPOSITIVOS DE ACESSO
+' =========================
+
+node "«device»\nDispositivo do Usuario\n(Computador / Laptop)" as Usuario {
+    artifact "Navegador Web\n(Chrome / Firefox / Edge)" as Navegador
+}
+
+node "«device»\nDispositivo Movel\n(Smartphone / Tablet)" as Mobile {
+    artifact "App Mobile SGO\n(Android / iOS)" as AppMobile
+}
+
+node "«device»\nDispositivo do Juiz\n(Tablet / Laptop)" as Juiz {
+    artifact "Interface do Arbitro\n(Navegador Web)" as InterfaceArbitro
+}
+
+' =========================
+' CDN / LOAD BALANCER
+' =========================
+
+cloud "«cloud»\nCDN / Load Balancer\n(Cloudflare / AWS ELB)" as CDN {
+    artifact "Load Balancer" as LoadBalancer
+    artifact "CDN - Arquivos Estaticos" as ArquivosEstaticos
+}
+
+' =========================
+' SERVIDOR DE APLICACAO
+' =========================
+
+node "«server»\nServidor de Aplicacao\n(AWS EC2 / Docker Container)" as AppServer #DDEBF7 {
+    artifact "API Gateway\n(Kong / NGINX)" as APIGateway
+
+    artifact "Servico de Autenticacao\n(Spring Security / JWT)" as Auth
+    artifact "Modulo de Resultados\n(Spring Boot)" as Resultados
+    artifact "Modulo de Alocacao\n(Spring Boot)" as Alocacao
+    artifact "Modulo de Competicoes\n(Spring Boot)" as Competicoes
+    artifact "Modulo de Inscricoes\n(Spring Boot)" as Inscricoes
+    artifact "Modulo de Relatorios\n(Spring Boot)" as Relatorios
+}
+
+' =========================
+' BANCO DE DADOS
+' =========================
+
+node "«server»\nServidor de Banco de Dados Primario\n(AWS RDS - PostgreSQL)" as DBPrimarioNode #EADCF8 {
+    database "BD SGO - Primario\n(PostgreSQL 15)" as DBPrimario
+}
+
+node "«server»\nServidor de Banco de Dados\n(Replica Leitura - AWS RDS)" as DBReplicaNode #EADCF8 {
+    database "BD SGO - Replica\n(PostgreSQL 15)" as DBReplica
+}
+
+' =========================
+' CACHE
+' =========================
+
+node "«server»\nServidor de Cache\n(AWS ElastiCache)" as CacheNode #E2F0D9 {
+    database "Redis Cache" as Redis
+}
+
+' =========================
+' ARMAZENAMENTO
+' =========================
+
+cloud "«cloud»\nArmazenamento de Arquivos\n(AWS S3)" as S3Node #EADCF8 {
+    database "Bucket S3\n(PDFs / Imagens)" as BucketS3
+}
+
+' =========================
+' NOTIFICACOES
+' =========================
+
+node "«server»\nServidor de Notificacoes\n(AWS EC2)" as NotificacoesNode #E2F0D9 {
+    artifact "Fila de Mensagens\n(RabbitMQ)" as RabbitMQ
+    artifact "Servico de SMS\n(Twilio)" as SMS
+    artifact "Servico de Email\n(SendGrid)" as Email
+}
+
+' =========================
+' MONITORAMENTO
+' =========================
+
+node "«server»\nServidor de Monitoramento\n(AWS CloudWatch / Grafana)" as Monitoramento #FFF2CC {
+    artifact "Dashboard\n(Grafana)" as Grafana
+    artifact "Logs Centralizados\n(ELK Stack)" as Logs
+}
+
+' =========================
+' CONEXOES EXTERNAS
+' =========================
+
+Navegador --> CDN : HTTPS (443)
+AppMobile --> CDN : HTTPS (443)
+InterfaceArbitro --> CDN : HTTPS (443)
+
+CDN --> AppServer : HTTPS (443)
+
+' =========================
+' API GATEWAY PARA MODULOS
+' =========================
+
+APIGateway --> Auth : HTTP interno
+APIGateway --> Resultados : HTTP interno
+APIGateway --> Alocacao : HTTP interno
+APIGateway --> Competicoes : HTTP interno
+APIGateway --> Inscricoes : HTTP interno
+APIGateway --> Relatorios : HTTP interno
+
+' =========================
+' ACESSO AO BANCO PRIMARIO
+' =========================
+
+Auth --> DBPrimario : JDBC (5432)
+Resultados --> DBPrimario : JDBC (5432)
+Alocacao --> DBPrimario : JDBC (5432)
+Competicoes --> DBPrimario : JDBC (5432)
+Inscricoes --> DBPrimario : JDBC (5432)
+
+' =========================
+' LEITURA / RELATORIOS
+' =========================
+
+Relatorios --> DBReplica : JDBC (5432) - leitura
+
+' =========================
+' CACHE
+' =========================
+
+Alocacao --> Redis : TCP (6379)
+Competicoes --> Redis : TCP (6379)
+
+' =========================
+' ARQUIVOS
+' =========================
+
+Relatorios --> BucketS3 : HTTPS (exportacao)
+
+' =========================
+' FILA / NOTIFICACOES
+' =========================
+
+Inscricoes --> RabbitMQ : AMQP (5672)
+Relatorios --> RabbitMQ : AMQP (5672)
+
+RabbitMQ --> SMS : processa fila
+RabbitMQ --> Email : processa fila
+
+' =========================
+' MONITORAMENTO E LOGS
+' =========================
+
+AppServer ..> Monitoramento : metricas / logs
+DBPrimario ..> Monitoramento : metricas
+DBReplica ..> Monitoramento : logs
+
+' =========================
+' REPLICACAO
+' =========================
+
+DBPrimario ..> DBReplica : replicacao continua
+
+@enduml

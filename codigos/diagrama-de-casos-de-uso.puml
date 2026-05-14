@@ -1,0 +1,85 @@
+@startuml
+title Sistema de Gestao das Olimpiadas (SGO)\nDiagrama de Caso de Uso
+
+left to right direction
+
+skinparam actor {
+    BackgroundColor LightBlue
+    BorderColor SteelBlue
+    FontColor Black
+}
+
+skinparam usecase {
+    BackgroundColor LightYellow
+    BorderColor Orange
+    ArrowColor Orange
+    FontColor Black
+}
+
+skinparam rectangle {
+    BorderColor Black
+    FontColor Black
+}
+
+actor "Administrador" as Administrador
+actor "Juiz / Arbitro" as Juiz
+actor "Publico / Espectador" as Publico
+actor "Atleta" as Atleta
+
+rectangle "Sistema de Gestao das Olimpiadas (SGO)" {
+
+    usecase "UC01 - Cadastrar Competicao" as UC01
+    usecase "UC02 - Editar Competicao" as UC02
+    usecase "UC03 - Cancelar Competicao" as UC03
+    usecase "UC04 - Alocar Local" as UC04
+    usecase "UC05 - Verificar Conflito de Horario" as UC05
+    usecase "UC06 - Gerenciar Paises" as UC06
+    usecase "UC07 - Gerar Relatorio de Medalhas" as UC07
+    usecase "UC08 - Inscrever Atleta em Competicao" as UC08
+    usecase "UC09 - Cancelar Inscricao" as UC09
+    usecase "UC10 - Consultar Competicoes Disponiveis" as UC10
+    usecase "UC11 - Consultar Resultados" as UC11
+    usecase "UC12 - Registrar Resultados" as UC12
+    usecase "UC13 - Definir Classificacao (Ouro/Prata/Bronze)" as UC13
+}
+
+' ========================
+' ASSOCIACOES DOS ATORES
+' ========================
+
+Administrador --> UC01
+Administrador --> UC02
+Administrador --> UC03
+Administrador --> UC04
+Administrador --> UC06
+Administrador --> UC07
+
+Juiz --> UC12
+Juiz --> UC07
+Juiz --> UC11
+
+Publico --> UC11
+Publico --> UC07
+
+Atleta --> UC08
+Atleta --> UC09
+Atleta --> UC10
+Atleta --> UC11
+
+' ========================
+' RELACIONAMENTOS ENTRE CASOS DE USO
+' ========================
+
+UC01 ..> UC04 : <<include>>
+UC04 ..> UC05 : <<include>>
+
+UC02 ..> UC01 : <<extend>>
+UC03 ..> UC01 : <<extend>>
+
+UC08 ..> UC10 : <<include>>
+UC09 ..> UC08 : <<extend>>
+
+UC12 ..> UC13 : <<include>>
+UC07 ..> UC11 : <<extend>>
+
+@enduml
